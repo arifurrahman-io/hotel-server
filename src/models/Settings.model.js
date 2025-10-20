@@ -22,8 +22,32 @@ const settingsSchema = new mongoose.Schema(
       type: String,
       default: "Default paragraph two text...",
     },
-    aboutImageOne: { type: String, default: "/uploads/default-about1.jpg" },
-    aboutImageTwo: { type: String, default: "/uploads/default-about2.jpg" },
+
+    // --- UPDATED aboutImageOne FIELD ---
+    aboutImageOne: {
+      url: {
+        type: String,
+        default:
+          "https://via.placeholder.com/1200x800?text=Default+About+Image+1", // Placeholder
+      },
+      public_id: {
+        type: String,
+        default: null,
+      },
+    },
+
+    // --- UPDATED aboutImageTwo FIELD ---
+    aboutImageTwo: {
+      url: {
+        type: String,
+        default:
+          "https://via.placeholder.com/800x600?text=Default+About+Image+2", // Placeholder
+      },
+      public_id: {
+        type: String,
+        default: null,
+      },
+    },
 
     // Social Media Links
     facebookURL: { type: String, default: "" },
@@ -33,11 +57,22 @@ const settingsSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// This static method remains the same
+// This static method is updated to handle the new default image structure
 settingsSchema.statics.getSingleton = async function () {
   let settings = await this.findOne();
   if (!settings) {
-    settings = await this.create({});
+    settings = await this.create({
+      // Explicitly set default image objects on creation
+      aboutImageOne: {
+        url: "https://via.placeholder.com/1200x800?text=Default+About+Image+1",
+        public_id: null,
+      },
+      aboutImageTwo: {
+        url: "https://via.placeholder.com/800x600?text=Default+About+Image+2",
+        public_id: null,
+      },
+      // You might need to add other default fields here if .create({}) doesn't automatically use schema defaults in all cases
+    });
   }
   return settings;
 };
